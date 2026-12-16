@@ -1,0 +1,34 @@
+# Codex Meter for macOS
+
+[简体中文](README.md) · MIT · Independent community project, unaffiliated with OpenAI
+
+See token usage per turn, check subscription allowances and find sessions by project. **1.10 Beta 1 is a source preview.**
+
+At launch, Meter uses Simplified Chinese for Chinese macOS language preferences and English otherwise. Choose **Stats → Language** or **Language / 语言** in the menu bar to override this. The setting stays on this Mac. Session text and filenames stay in their original language.
+
+![Dark Pro 100 overview and light Plus usage panel with synthetic data](preview.png)
+
+## Build and run
+
+Use macOS 14 or newer with Xcode Command Line Tools, Python 3, Homebrew and local Codex session logs. In the extracted project directory run
+
+```sh
+brew install zstd
+./build.sh
+open "Codex 用量计.app"
+```
+
+The build targets the current Mac and is signed locally. Keep the app in a writable folder if you want history. The optional history database lives in `.meter-data` beside the app.
+
+- **概览** shows the latest turn. **任务** opens turn details. **统计** shows subscription usage. Press ⌘R to refresh and ⌘K to find a session.
+- In **统计 → 账户额度**, the 5-hour control offers automatic display (自动), always show (显示) and hide (隐藏). The default follows the latest log snapshot. Missing readings stay unavailable. The two limits reset independently.
+- **账户变化** is the change in account usage during a turn. Parallel activities can share the same change. **本轮推算** estimates one task's share using a sample of non-overlapping intervals and relative standard-speed model rates. The token equivalents reflect the current workload. They are estimates and may differ from actual allowance use.
+- The optional CLI and MCP expose local usage data. Run `"Codex 用量计.app/Contents/MacOS/Meter" --quota` for a JSON snapshot. MCP is off by default. The [Chinese guide](README.md) includes the full tool list and data format.
+
+## Privacy and compatibility
+
+Metering reads local records without model calls, background polling or changes to Codex conversations. Local aliases stay in app preferences. Browsing online prompts is optional. Generating an AI handoff explicitly invokes Codex CLI with a temporary fork, sends available conversation context to OpenAI and consumes allowance. Local excerpts remain the default.
+
+The local Codex database format may change. Pro 100 was checked on an Apple Silicon Mac. Plus dual windows, 5-hour-only records and independent resets were tested with synthetic data. Other plans and Intel Macs still need real-world verification.
+
+When reporting an issue, include your OS, processor, Codex version, plan name and the affected window. Please use synthetic examples. Keep logs, credentials, identifiers, real conversations and exports private.

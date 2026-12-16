@@ -1,0 +1,96 @@
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --paper: #151516;
+    --surface: #202022;
+    --soft: #2a2a2d;
+    --line: #363638;
+    --ink: #d6d3cd;
+    --faint: #a5a5a7;
+    --teal: #93c8b6;
+    --mint: #273531;
+    --amber: #dbb789;
+    --track: #3c3d40;
+    --chart-green: #79b7a2;
+    --chart-gold: #cc9d65;
+    --chart-violet: #a59bc9;
+    accent-color: var(--teal);
+  }
+  ::selection { background: #39594f; color: var(--ink) }
+  :focus-visible { outline-color: var(--teal) }
+  button:hover, .icon:hover, #taskList .task:hover { background: #dedad412 }
+  .icon, .sidefoot, .tag { color: #bdbbb7 }
+  .selected svg, .session .starred { fill: var(--amber); stroke: var(--amber) }
+  .card, .outline, .search { background: var(--surface) }
+  .search, .sidefoot, aside { border-color: var(--line) }
+  .search:focus-within { border-color: var(--teal) }
+  .search input::placeholder { color: #97979c; opacity: 1 }
+  .tag, select, .sidehead select { background: var(--soft) }
+  .accessSwitch:not([aria-checked=true]) i { background: #4b4b4e }
+  .accessSwitch:not([aria-checked=true]) i:before { background: #a5a5a7 }
+  .notice { color: var(--amber); background: #352e26 }
+  #toast { background: #363638; color: var(--ink); border: 1px solid #49494b }
+
+  aside { background: #111113 }
+  .sidegroup, .miniToggle button { color: var(--faint) }
+  .session[aria-current=true] { color: #c5d7d0; background: var(--mint) }
+  .session[aria-current=true] small { color: #9fbaaf }
+  nav { background: var(--surface) }
+  .miniToggle { background: var(--paper) }
+  nav button.active, .miniToggle [aria-pressed=true] {
+    color: #a1cbbd;
+    background: #303d39;
+    box-shadow: inset 0 1px #c2d6cd0d, 0 1px 3px #11111344;
+  }
+
+  .tint, .statsGrid .tint {
+    --line: #3c4643;
+    --faint: #a7b2ad;
+    color: var(--ink);
+    background: #222927;
+  }
+  .latest { background: linear-gradient(110deg, #28322f, #222626) }
+  .latest:hover { background: linear-gradient(110deg, #303b37, #292e2e) }
+  .latest small, .metrics b em { color: var(--faint) }
+  .metrics > span + span { border-color: var(--line) }
+  .state, .tint .tag { color: #b6c9c2; background: #1b211f }
+  .dot { background: var(--chart-green) }
+  .inProgress { background: var(--amber) }
+  .interrupted, .failed { background: #d28c7e }
+  .accountRow:hover, .card.action:hover, .outline:hover {
+    background: var(--soft);
+    border-color: #505553;
+  }
+  .task .period b, .chartTitle svg, .meterRing svg, #caption strong { color: var(--teal) }
+
+  .bars, .bars:before { border-color: var(--line) }
+  .barbtn i { background: #5a8579 }
+  .barbtn.focus i, .bar > i { background: var(--chart-green) }
+  .barbtn .barLabel { color: var(--faint) }
+  .barbtn.focus .barLabel { color: var(--teal) }
+  .bars[data-metric=change] i { background: #997951 }
+  .bars[data-metric=change] .focus i { background: var(--chart-gold) }
+  .bars[data-metric=change] .focus .barLabel,
+  .bars[data-metric=change] + #caption strong { color: var(--amber) }
+  .barbtn i.missing { border-color: #828285 }
+  .chartTitle, .mixRing { color: var(--ink) }
+  .bar, .splitBar, .meterRing { background: var(--track) }
+  .tint .bar { background: #3b4844 }
+  .meterRing:before { background: var(--surface) }
+  .accountRow:hover .meterRing:before { background: var(--soft) }
+
+  .world { background: #282522; border-color: #403a33; color: #d6cfc3 }
+  .world:hover { background: #2f2b27 }
+  .world h2, .world b, .world svg, .world summary { color: var(--amber) }
+  .world small, .world .sub, .world .info { color: #bbb1a2 }
+  .world .switchTip button[aria-pressed=true] { background: #39322a }
+
+  .pet, .books, .galleryCard .preview { filter: saturate(.75) brightness(.9) }
+  .pet { stroke: #353c39 }
+  .pet ellipse { fill: #0f0f1180 }
+  .pet [fill="#fff8e6"], .pet [fill="#fff9e9"] { fill: #e6d8be }
+  .pet [fill="#a4dac5"] { fill: #87c3ac }
+  .books { stroke: #634832 }
+  .books ellipse { fill: #1e1c1a }
+  .books [fill^="#fff"] { fill: #e4d6bf }
+}

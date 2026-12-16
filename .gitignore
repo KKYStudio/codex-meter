@@ -1,0 +1,12 @@
+/build/
+*.app/
+.DS_Store
+._*
+.codex/
+*.sqlite*
+*.jsonl*
+*.log
+*.csv
+/.meter-data/
+
+/tools/shot.sh
