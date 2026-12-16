@@ -410,5 +410,17 @@
   "已隐藏编号": "Numbering hidden",
   "根据 OpenAI Showcase 演示改写。你可以调整技术栈、视觉方向和交付格式。": "Adapted from OpenAI Showcase. Adjust tools, visuals and scope as needed.",
   "正在更新 Hermes 配置…": "Updating Hermes…",
-  "语言 / Language": "Language"
+  "语言 / Language": "Language",
+  "任务来源": "Source",
+  "桌面端": "Desktop",
+  "Hermes · 台账": "Hermes · ID",
+  "Hermes · 目录": "Hermes · dir",
+  "其他来源": "Other",
+  "CLI · 来源明细": "CLI · attribution",
+  "其余 CLI": "Other CLI",
+  "台账按会话 ID 匹配，目录仅是线索。仅统计本机索引中的会话，未留记录的调用无法推算。子代理单列。": "ID matches the Hermes ledger. A directory is only a clue. Only indexed sessions count. Agents are separate.",
+  "桌面会话可打开，CLI 查看用量": "Desktop opens chats · CLI shows usage",
+  "· 会话累计 · Token": "· Session tokens",
+  "次同名": "with this title",
+  "个近七天活跃": "active in 7 days"
 }

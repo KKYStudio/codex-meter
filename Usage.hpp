@@ -75,7 +75,7 @@ static Dict *overview(Row *paths, Scope scope = Scope::Panel, bool capture = fal
     {
     Query q(@"state_5.sqlite", R"SQL(
         SELECT id, CASE WHEN ?='panel' THEN substr(coalesce(nullif(trim(name),''),nullif(agent_nickname,''),title),1,88) END,
-               tokens_used, updated_at, model, source, archived, rollout_path, creator_account_id
+               tokens_used, updated_at, model, source, archived, rollout_path, creator_account_id, originator, cwd, created_at
         FROM threads ORDER BY updated_at DESC
     )SQL", scope == Scope::Panel ? @"panel" : @"");
     while (q.next()) @autoreleasepool {
@@ -86,17 +86,22 @@ static Dict *overview(Row *paths, Scope scope = Scope::Panel, bool capture = fal
         if ([account isEqual:owner]) [eligible addObject:key];
         total += q.num(2);
         if (scope == Scope::Quota) continue;
-        NSString *src = q.str(5);
+        NSString *src = q.str(5), *channel = meterChannel(src,q.str(9));
         NSString *kind = [src containsString:@"subagent"] ? @"agent" :
                          [src isEqual:@"exec"] ? @"exec" : @"interactive";
         if (scope == Scope::Usage) {
-            [sessions addObject:@{@"total":@(q.num(2)), @"model":q.str(4), @"kind":kind}];
+            [sessions addObject:@{@"total":@(q.num(2)), @"model":q.str(4), @"kind":kind, @"channel":channel}];
             continue;
         }
         NSString *name = clean(q.str(1));
         [sessions addObject:[@{@"id":key, @"name":name.length ? name : key,
             @"total":@(q.num(2)), @"updated":@(q.num(3)), @"model":q.str(4),
-            @"kind":kind, @"archived":@(q.num(6) != 0)} mutableCopy]];
+            @"kind":kind, @"channel":channel, @"archived":@(q.num(6) != 0)} mutableCopy]];
+        if ([channel isEqual:@"cli"]) {
+            Row *session = sessions.lastObject;
+            session[@"_cwd"] = q.str(10);
+            session[@"created"] = @(q.num(11));
+        }
     }
     }
     Dict *quota = quotaHistory(paths, eligible, scope == Scope::Quota);

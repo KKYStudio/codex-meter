@@ -95,13 +95,24 @@ aside{width:218px;display:flex;flex-direction:column;flex:none;background:#eff2e
 .sidehead select{font-size:12px;max-width:105px;padding:4px;background:#e4eae1}
 aside .search{margin:9px 3px 8px;padding:7px 9px}
 aside input{width:0}
-#options{scrollbar-width:thin}
+#options{scrollbar-width:thin;flex:1}
+#channelTabs{margin:0 3px 7px;flex:none}
+#channelTabs button{flex:1;padding:5px 0;font-size:12px}
+#channelSum{padding:0 7px;font-size:11px;color:var(--teal);font-variant-numeric:tabular-nums}
+#channelSum b{font-size:12px}
+#channelSum small{font-size:11px}
+#channelSum span{display:block;color:var(--faint);line-height:1.5}
+#sessions .sidegroup{display:flex;justify-content:space-between;gap:8px}
+.sidegroup small{flex:none;font-size:11px}
+#sessions .session small{white-space:nowrap}
+#sessions .session small span:first-child{overflow:hidden;text-overflow:ellipsis}
 .sidegroup{padding:10px 8px 4px;font-size:11px;font-weight:560;color:#708177}
 .session{width:100%;display:block;text-align:left;padding:9px 10px;margin:2px 0;border-radius:10px}
 .session b{font-size:12.5px;font-weight:540;line-height:1.55}
 .session small{display:flex;font-size:11px;margin-top:4px;justify-content:space-between;gap:5px}
 .session[aria-current=true]{color:#0c614e;background:#d5e9de}
 .session[aria-current=true] small{color:#37745e}
+.session.batch{background:var(--soft,#e3eae3);color:var(--teal)}
 .session .starred{width:13px;height:13px;fill:#ffd277;stroke:#aa7e31}
 .sidefoot{color:#456258;padding:11px 8px 5px;justify-content:flex-start;border-top:1px solid #d9e2d8;font-size:12px;gap:7px;border-radius:0}
 .sidefoot svg{width:15px;height:15px}
@@ -465,9 +476,11 @@ html:lang(en) .card{overflow-wrap:anywhere}
 <symbol id="catMini" viewBox="0 0 24 24"><path d="M3 11V4l6 3a13 13 0 0 1 6 0l6-3v7a8.5 7.5 0 0 1-18 0Zm5 1v1m8-1v1m-5 2 1 1 1-1"/></symbol>
 </defs></svg>
 <aside id="sessions" aria-label="全部会话">
+ <div class="miniToggle" id="channelTabs" role="group" aria-label="任务来源"><button data-channel="desktop">桌面端</button><button data-channel="cli">CLI</button><button data-channel="all">全部</button></div>
  <div class="between sidehead"><button id="projectsSide" title="打开项目与会话 ⌘K"><svg><use href="#folder"/></svg>项目</button><select id="type" aria-label="会话筛选">
- <option value="projects">按项目</option><option value="all">全部</option><option value="favorites">已关注</option><option value="interactive">交互会话</option><option value="exec">命令行</option><option value="agent">子代理</option><option value="archived">已归档</option></select></div>
+ <option value="projects">按项目</option><option value="all">全部</option><option value="favorites">已关注</option><option value="ledger">Hermes · 台账</option><option value="directory">Hermes · 目录</option><option value="other">其他来源</option><option value="agent">子代理</option><option value="archived">已归档</option></select></div>
  <label class="search"><svg><use href="#find"/></svg><input id="sessionQuery" type="search" placeholder="搜索项目、会话或模型" aria-label="搜索项目、会话或模型" spellcheck="false"></label>
+ <div id="channelSum"></div>
  <div id="options" class="scroll"></div>
  <button id="compareSide" data-help="ranking"><svg><use href="#rank"/></svg>会话对比<small>排行 ›</small></button>
  <button class="sidefoot" data-tab="stats"><svg><use href="#layers"/></svg><span id="globalCount">所有会话</span><svg><use href="#next"/></svg></button>
@@ -528,7 +541,27 @@ const pad=n=>String(n).padStart(2,'0')
 const date=(s,time=true)=>{if(!s)return '—';const d=new Date(s*1000);return pad(d.getMonth()+1)+'/'+pad(d.getDate())+(time?' '+pad(d.getHours())+':'+pad(d.getMinutes()):'')}
 const duration=ms=>{if(!ms)return '—';const s=Math.floor(ms/1000);return s<60?(s||'<1')+' 秒':Math.floor(s/60)+' 分 '+s%60+' 秒'}
 const phases={completed:'已完成',failed:'失败',interrupted:'已中断',inProgress:'进行中'}
-const kinds={interactive:'交互',exec:'命令行',agent:'子代理'}
+let channel='desktop',expandedRuns=new Set(),sideRows=[]
+const inChannel=s=>channel==='all'||s.channel===channel
+const channels={desktop:'桌面端',cli:'CLI',agent:'子代理',other:'其他来源'}
+const originLabel=s=>s.hermes==='ledger'?'Hermes · 台账':s.hermes==='directory'?'Hermes · 目录':channels[s.channel]
+const sumTokens=items=>items.reduce((n,s)=>n+s.total,0)
+function channelUI(){
+ for(const b of $('channelTabs').children)b.setAttribute('aria-pressed',String(b.dataset.channel===channel))
+ for(const item of $('type').options){
+  item.hidden=channel!=='all'&&(['other','agent'].includes(item.value)||channel==='desktop'&&['ledger','directory'].includes(item.value))
+ }
+}
+function switchChannel(key){
+ if(refreshing||key===channel)return
+ channel=key;send('channel',{value:key})
+ channelUI();$('sessionQuery').value=''
+ $('type').value=channel==='all'?'all':'projects'
+ listSessions(true,false)
+ const pick=listing.find(({s})=>s.id===selected?.id)||listing.find(({s})=>stars.includes(s.id))||listing[0]
+ selectSession(pick?.s);prefs()
+}
+$('channelTabs').onclick=e=>{if(e.target.dataset.channel)switchChannel(e.target.dataset.channel)}
 const strength=x=>({minimal:'Minimal',low:'Low',medium:'Medium',high:'High',xhigh:'XHigh',ultra:'Ultra'}[x]||x||'')
 const model=t=>[t.model?.replace(/^gpt-/i,'GPT-').replace(/-(astra|luna|terra|sol)$/i,(_,v)=>' '+v[0].toUpperCase()+v.slice(1)),strength(t.effort)].filter(Boolean).join(' · ')||'未记录模型'
 const plan=q=>q?.planName||q?.plan||'套餐未识别'
@@ -592,11 +625,19 @@ window.receiveOverview=data=>{
  calibrate=data.calibrate!==false;calibration=data.calibration||{};calibrationStale=false
  all=data.sessions;lookup=new Map(all.map(s=>[s.id,s]));quota=data.quota;total=data.total
  fiveMode=data.fiveHourDisplay||'auto';scheduleReset()
+ if(!window.channelReady){
+  channel=data.channel||'desktop'
+  if(channel!=='all'&&!all.some(s=>s.project&&inChannel(s)&&!s.archived))channel=all.some(s=>s.channel==='cli'&&!s.archived)?'cli':'all'
+  $('type').value=channel==='all'?'all':'projects'
+  window.channelReady=true
+ }
+ channelUI()
  prepareGroups(data.organizer||{})
  stars=data.stars.filter(id=>lookup.has(id))
  setTheme(data.theme);setSidebar(data.collapsed);listSessions(false,false)
- const def=all.find(s=>s.project)||all.find(s=>s.kind==='interactive'&&!s.archived)||all[0]
- selectSession(lookup.get(selected?.id||document.body.dataset.restore)||lookup.get(stars.includes(data.selected)?data.selected:stars[0])||def)
+ const prior=selected?.id||document.body.dataset.restore||data.selected
+ const pick=listing.find(({s})=>s.id===prior)||listing.find(({s})=>stars.includes(s.id))||listing[0]
+ selectSession(pick?.s)
 }
 window.receiveDetail=data=>{
  if(data.id!==selected?.id)return
@@ -648,38 +689,71 @@ function listSessions(reset=false,draw=true){
   listing=[]
   for(const g of groups.values()){
    const label=(library.numbered?groupCode(g)+' · ':'')+groupName(g)
-   const items=g.items.filter(s=>!query||matches(s,query))
-   items.forEach((s,i)=>listing.push({s,heading:i?'':label+' · '+items.length,on:pinned.has(s.id)}))
+   const items=g.items.filter(s=>inChannel(s)&&!s.archived&&(!query||matches(s,query)))
+   const groupTotal=sumTokens(items)
+   items.forEach((s,i)=>listing.push({s,heading:i?'':label+' · '+items.length,groupTotal,on:pinned.has(s.id)}))
   }
  }else{
  for(const s of all){
   if(kind==='favorites'&&!pinned.has(s.id))continue
   if(kind==='archived'&&!s.archived)continue
-  if(kinds[kind]&&kind!==s.kind)continue
+  if(!inChannel(s))continue
+  if(['agent','other'].includes(kind)&&s.channel!==kind)continue
+  if(['ledger','directory'].includes(kind)&&kind!==s.hermes)continue
   if(query&&!matches(s,query))continue
-  const group=pinned.has(s.id)?'已关注':s.archived?'归档':s.kind==='interactive'?'对话':s.kind==='agent'?'子代理':'命令行'
+  const group=pinned.has(s.id)?'已关注':s.archived?'归档':channels[s.channel]
   if(!sections.has(group))sections.set(group,[])
   sections.get(group).push(s)
  }
  listing=[]
- for(const g of ['已关注','对话','归档','子代理','命令行']){
+ for(const g of ['已关注','桌面端','CLI','其他来源','归档','子代理']){
   const list=sections.get(g)||[]
   list.forEach((s,i)=>listing.push({s,heading:i===0?g+' · '+num(list.length):'',on:pinned.has(s.id)}))
  }
  }
  if(reset){optionLimit=48;$('options').scrollTop=0}
  $('globalCount').textContent='全部 '+num(all.length)+' 个会话'
+ const items=listing.map(x=>x.s),cost=sumTokens(items),week=Date.now()/1000-604800
+ $('channelSum').innerHTML='<div class="between"><small>'+num(items.length)+' 个会话</small><b title="'+num(cost)+'">'+compact(cost)+' Token</b></div>'
+ if(channel==='cli')$('channelSum').innerHTML+='<span>'+num(items.filter(s=>s.updated>=week).length)+' 个近七天活跃</span>'
  if(draw)drawOptions()
+}
+// Compact identical displayed CLI titles inside one project. Keep every session
+// and its own turn history; only the sidebar representation is folded.
+function sidebarRows(){
+ const batches=new Map()
+ for(const item of listing){
+  const s=item.s
+  if(s.channel!=='cli')continue
+  const key=JSON.stringify([s.group?.id,s.name.replace(library.numbered&&s.group?codeOf(s,s.group)+'  ':'',''),s.hermes,!!s.archived,item.on])
+  if(!batches.has(key))batches.set(key,{key,items:[],total:0})
+  const batch=batches.get(key)
+  batch.items.push(item);batch.total+=s.total
+  item.batch=batch
+ }
+ const rows=[]
+ for(const item of listing){
+  const b=item.batch
+  if(!b||b.items.length<3){rows.push(item);continue}
+  if(b.items[0]===item){
+   rows.push({...item,summary:b})
+  }
+  if(expandedRuns.has(b.key)||item.s===selected)rows.push({...item,heading:''})
+ }
+ return rows
 }
 function drawOptions(reveal=false){
  if(sidebarHidden)return
  const box=$('options'),pos=box.scrollTop
- box.innerHTML=listing.slice(0,optionLimit).map(({s,heading,on},i)=>
-   (heading?'<div class="sidegroup cut">'+esc(heading)+'</div>':'')+
+ sideRows=sidebarRows()
+ if(reveal)optionLimit=Math.max(optionLimit,sideRows.findIndex(x=>x.s===selected&&!x.summary)+1)
+ box.innerHTML=sideRows.slice(0,optionLimit).map(({s,heading,groupTotal,on,summary},i)=>
+   (heading?'<div class="sidegroup"><span class="cut">'+esc(heading)+'</span>'+(valid(groupTotal)?'<small>'+compact(groupTotal)+'</small>':'')+'</div>':'')+
+   (summary?'<button class="session batch" data-batch="'+i+'" aria-expanded="'+expandedRuns.has(summary.key)+'"><b class="cut">'+(expandedRuns.has(summary.key)?'▾ ':'▸ ')+esc(library.names[s.id]||s.original||s.name)+'</b><small><span>'+num(summary.items.length)+' 次同名</span><span>'+compact(summary.total)+' Token</span></small></button>':
    '<button class="session" data-session="'+i+'" aria-current="'+(s.id===selected?.id)+'" title="'+esc(s.name)+' · '+num(s.total)+' Token">'+
    '<span class="flex"><b class="cut">'+esc(s.name)+'</b>'+(on?'<svg class="starred"><use href="#star"/></svg>':'')+'</span>'+
-   '<small><span>'+date(s.updated,false)+(s.archived?' · 归档':'')+'</span><span>'+compact(s.total)+' Token</span></small></button>'
- ).join('')+(listing.length>optionLimit?'<button class="more" id="moreOptions">显示更多</button>':'')
+   '<small><span>'+(s.channel==='cli'||channel==='all'?originLabel(s)+' · ':'')+date(s.updated,false)+(s.archived?' · 归档':'')+'</span><span>'+compact(s.total)+' Token</span></small></button>'
+ )).join('')+(sideRows.length>optionLimit?'<button class="more" id="moreOptions">显示更多</button>':'')
  if(!listing.length)box.innerHTML='<p class="empty">'+($('type').value==='favorites'?'点标题旁的星标关注会话':'没有匹配的会话')+'</p>'
  box.scrollTop=pos
  if(reveal)box.querySelector('[aria-current="true"]')?.scrollIntoView({block:'nearest'})
@@ -687,7 +761,12 @@ function drawOptions(reveal=false){
 $('options').onclick=e=>{
  const b=e.target.closest('button');if(!b||refreshing)return
  if(b.id==='moreOptions'){optionLimit+=48;drawOptions();return}
- const s=listing[+b.dataset.session]?.s
+ if(b.dataset.batch!==undefined){
+  const key=sideRows[+b.dataset.batch].summary.key
+  if(expandedRuns.has(key))expandedRuns.delete(key);else expandedRuns.add(key)
+  drawOptions();return
+ }
+ const s=sideRows[+b.dataset.session]?.s
  if(s&&s!==selected){closeSheet();selectSession(s);prefs()}
 }
 $('type').onchange=$('sessionQuery').oninput=()=>listSessions(true)
@@ -755,7 +834,7 @@ function accountRow(){
 function home(){
  const a=turns(),t=primaryTurn(a.at(-1)), lastDone=a.findLast(t=>t.status==='completed')
  const count=a.filter(t=>t.status==='completed').length
- const hero='<div class="hero"><p class="sub">会话累计 · Token</p><strong class="'+(num(selected.total).length>=12?'long':'')+'">'+num(selected.total)+'</strong>'+
+ const hero='<div class="hero"><p class="sub">'+originLabel(selected)+' · 会话累计 · Token</p><strong class="'+(num(selected.total).length>=12?'long':'')+'">'+num(selected.total)+'</strong>'+
  '<small>'+(detail?'已完成 <b>'+num(count)+'</b> 轮'+(lastDone&&t!==lastDone?'　上次完成 <b>'+num(lastDone.total)+'</b>':''):'正在读取…')+'</small>'+$('pet').innerHTML+'</div>'
  const current=t?'<button class="latest card tint" data-turn="'+(a.length-1)+'">'+
  '<span class="rowtop"><strong>最近一轮</strong><span class="state"><i class="dot '+esc(t.status)+'"></i>'+esc(phases[t.status]||'未知')+'</span>'+parallelLabel(t)+'<span class="grow"></span><small>'+date(t.start)+'</small>'+icon('next')+'</span>'+
@@ -1094,7 +1173,7 @@ function worldCard(){
 }
 function ranking(){
  const fs=new Set(stars)
- const pool=all.filter(s=>compareMode==='all'||(compareMode==='stars'?fs.has(s.id):s.kind==='interactive'&&!s.archived))
+ const pool=all.filter(s=>compareMode==='all'||(compareMode==='stars'?fs.has(s.id):inChannel(s)&&!s.archived))
  return pool.sort((a,b)=>b.total-a.total)
 }
 function rankRows(large){
@@ -1119,7 +1198,7 @@ function rankRows(large){
  }).join('')+(more&&large?'<button class="more" id="moreRanks">继续查看</button>':'')
 }
 function rankTabs(){
- return '<div class="rankTabs">'+[['active','未归档对话'],['stars','已关注'],['all','全部类型']].map(([v,label])=>'<button data-rank="'+v+'" aria-pressed="'+(compareMode===v)+'">'+label+'</button>').join('')+'</div>'
+ return '<div class="rankTabs">'+[['active',channels[channel]||'未归档对话'],['stars','已关注'],['all','全部类型']].map(([v,label])=>'<button data-rank="'+v+'" aria-pressed="'+(compareMode===v)+'">'+label+'</button>').join('')+'</div>'
 }
 function rankCard(){
  return '<section id="statsCompare" class="card rank"><div class="between">'+chartTitle('chart','会话消耗对比')+'<button class="tiny" data-help="ranking">全部排名 ›</button></div>'+
@@ -1136,27 +1215,37 @@ function chooseRank(id){
  const s=lookup.get(id);if(!s||refreshing)return
  closeSheet()
  if(!listing.some(({s})=>s.id===id)){
+  if(!inChannel(s)){channel='all';channelUI();send('channel',{value:channel})}
   $('sessionQuery').value='';$('type').value='all';listSessions(true,false)
  }
- const pos=listing.findIndex(item=>item.s.id===id)
+ const pos=sidebarRows().findIndex(item=>item.s.id===id)
  if(pos>=optionLimit){
   $('sessionQuery').value=s.id;listSessions(true,false)
  }
  page='home';selectSession(s);prefs();drawOptions(true);$('main').scrollTop=0
 }
 
+function cliBreakdown(){
+ const items=all.filter(s=>s.channel==='cli')
+ if(!items.length)return ''
+ return '<details><summary>CLI · 来源明细</summary>'+
+ [['ledger','Hermes · 台账'],['directory','Hermes · 目录'],[null,'其余 CLI']].map(([key,label])=>{
+  const part=items.filter(s=>(s.hermes||null)===key)
+  return rule(label+' · '+num(part.length),num(sumTokens(part))+' Token')
+ }).join('')+'<p class="info">台账按会话 ID 匹配，目录仅是线索。仅统计本机索引中的会话，未留记录的调用无法推算。子代理单列。</p></details>'
+}
 function mixCard(){
- const groups=[['interactive','交互会话','var(--chart-green,#238872)'],['exec','命令行','var(--chart-gold,#e6a748)'],['agent','子代理','var(--chart-violet,#8f87c9)']]
+ const groups=[['desktop','桌面端','var(--chart-green,#238872)'],['cli','CLI','var(--chart-gold,#e6a748)'],['agent','子代理','var(--chart-violet,#8f87c9)'],['other','其他来源','#8096ab']]
  let offset=0
  const stops=[],legend=[]
  for(const [key,name,color] of groups){
-  const v=all.reduce((sum,s)=>sum+(s.kind===key?s.total:0),0)
+  const v=all.reduce((sum,s)=>sum+(s.channel===key?s.total:0),0)
   if(total&&v){const end=offset+v/total*100;stops.push(color+' '+offset+'% '+end+'%');offset=end}
   legend.push('<div class="legendRow" title="'+num(v)+' Token"><i style="background:'+color+'"></i><span>'+name+'</span><span class="grow"></span><small>'+compact(v)+'</small><b>'+share(v,total)+'</b></div>')
  }
  return '<section class="card">'+chartTitle('pie','全部会话 · Token 分布')+'<div class="mix">'+
  '<div class="meterRing mixRing" style="background:'+(stops.length?'conic-gradient('+stops.join(',')+')':'var(--track,#e4ebe6)')+'"><span>'+num(all.length)+'<small>会话</small></span></div>'+
- '<div class="grow">'+legend.join('')+'</div></div></section>'
+ '<div class="grow">'+legend.join('')+'</div></div>'+cliBreakdown()+'</section>'
 }
 function tokenCard(){
  const rows=turns().filter(t=>[t.input,t.cached,t.output].every(valid)&&t.input>=t.cached)
@@ -1278,18 +1367,18 @@ function exportCard(){
 }
 // Organizer names, folder overrides and counters belong only to this app.
 // Never send them to the CLI, MCP, JSON export or Codex itself.
-let library={},groups=new Map(),finderQuery='',visibleGroups=new Set()
+let folderLimits={},library={},groups=new Map(),finderQuery='',visibleGroups=new Set()
 const rememberGroups=()=>send('organizer',{value:library})
 const groupName=g=>g.alias||g.label
 const groupCode=g=>g.prefix||'P'+pad(g.number)
 const codeOf=(s,g)=>groupCode(g)+'-'+pad(g.order[s.id])
-const matches=(s,q)=>[s.name,s.original,s.model,s.id,s.group&&groupName(s.group),s.group&&codeOf(s,s.group)]
+const matches=(s,q)=>[originLabel(s),s.name,s.original,s.model,s.id,s.group&&groupName(s.group),s.group&&s.group.order[s.id]&&codeOf(s,s.group)]
  .some(value=>value&&value.toLowerCase().includes(q))
 function prepareGroups(saved,persist=true){
  library={folders:{},moves:{},names:{},numbered:false,...saved}
  const {folders,moves,names}=library
  groups=new Map()
- const active=all.filter(s=>s.project)
+ const active=all.filter(s=>s.project&&!s.archived)
  let changed=false, next=Math.max(0,...Object.values(folders).map(f=>f.number))
  // Only keep the key and stable sequence in preferences unless the user supplies a label.
  for(const s of active){
@@ -1308,7 +1397,7 @@ function prepareGroups(saved,persist=true){
   if(g.id!=='inbox'&&g.label==='未分组')g.label=active.find(s=>s.project===g.id)?.projectName||'本地项目'
   let last=Math.max(0,...Object.values(g.order))
   for(const s of [...g.items].sort((a,b)=>a.created-b.created||a.id.localeCompare(b.id))){
-   if(!g.order[s.id]){g.order[s.id]=++last;changed=true}
+   if(!g.order[s.id]&&(s.channel!=='cli'||library.numbered)){g.order[s.id]=++last;changed=true}
    s.name=(library.numbered?codeOf(s,g)+'  ':'')+(names[s.id]||s.original)
   }
  }
@@ -1325,17 +1414,18 @@ function finderRows(){
  const q=finderQuery.trim().toLowerCase()
  let html=''
  for(const g of groups.values()){
-  const items=q?g.items.filter(s=>matches(s,q)):g.items
+  const items=g.items.filter(s=>inChannel(s)&&!s.archived&&(!q||matches(s,q)))
   if(!items.length)continue
-  const key=esc(g.id),title=esc(groupName(g))
+  const key=esc(g.id),title=esc(groupName(g)),limit=folderLimits[g.id]||40
   html+='<details class="folder" data-folder="'+key+'" '+(q||visibleGroups.has(g.id)?'open':'')+'>'+
    '<summary class="between">'+icon('folder')+(library.numbered?'<small>'+esc(groupCode(g))+'</small>':'')+
-   '<b class="cut grow">'+title+'</b><small>'+items.length+'</small>'+icon('down')+'</summary>'+
-   items.map(s=>'<div class="projectRow flex '+(s.id===selected?.id?'here':'')+'">'+
-    '<button class="launch grow" data-open-thread="'+esc(s.id)+'" title="在 Codex 打开 · '+esc(s.original)+'">'+
-    '<b class="cut">'+esc(s.name)+'</b><small>'+date(s.updated)+'　'+amount(s.total)+' Token</small></button>'+
+   '<b class="cut grow">'+title+'</b><small>'+items.length+' · '+compact(sumTokens(items))+'</small>'+icon('down')+'</summary>'+
+   items.slice(0,limit).map(s=>'<div class="projectRow flex '+(s.id===selected?.id?'here':'')+'">'+
+    '<button class="launch grow" '+(s.channel==='cli'?'data-proj-use':'data-open-thread')+'="'+esc(s.id)+'" title="'+(s.channel==='cli'?'查看用量':'在 Codex 打开 · ')+esc(s.original)+'">'+
+    '<b class="cut">'+esc(s.name)+'</b><small>'+originLabel(s)+' · '+date(s.updated)+'　'+amount(s.total)+' Token</small></button>'+
     '<button class="icon" data-proj-use="'+esc(s.id)+'" title="查看用量" aria-label="查看用量">'+icon('chart')+'</button>'+
     '<button class="icon" data-edit-thread="'+esc(s.id)+'" title="改名或分组" aria-label="改名或分组">'+icon('pencil')+'</button></div>').join('')+
+    (items.length>limit?'<button class="more" data-folder-more="'+key+'">显示更多</button>':'')+
     '<button class="tiny editFolder" data-edit-folder="'+key+'">编辑项目名称和编号</button></details>'
  }
  $('folders').innerHTML=html||'<p class="empty">没有匹配的项目或会话</p>'
@@ -1348,18 +1438,18 @@ function finderRows(){
 window.showProjects=(keep=false)=>{
  if(refreshing)return
  if(!keep){
-  finderQuery=''
+  finderQuery='';folderLimits={}
   visibleGroups=new Set([selected?.group?.id||groups.keys().next().value])
  }
  sheet('项目与会话')
  $('sheet').innerHTML='<div class="finderTop"><label class="search">'+icon('find')+
   '<input id="finderQuery" type="search" placeholder="搜索项目、编号或会话" aria-label="搜索项目、编号或会话" spellcheck="false"></label>'+
-  '<div class="between"><small>点标题回到 Codex · 仅本地整理</small>'+
+  '<div class="between"><small>桌面会话可打开，CLI 查看用量</small>'+
   '<button class="accessSwitch flex" id="useNumbers" role="switch" aria-checked="'+library.numbered+'">统一编号<i aria-hidden="true"></i></button></div></div><div id="folders"></div>'
  const input=$('finderQuery')
  input.value=finderQuery
  input.oninput=()=>{finderQuery=input.value;finderRows()}
- input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&input.value.trim())$('folders').querySelector('[data-open-thread]')?.click()}
+ input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&input.value.trim())$('folders').querySelector('.launch')?.click()}
  finderRows()
  if(!keep)input.focus()
 }
@@ -1383,7 +1473,7 @@ function organizeEditor(s,g){
    $('namePreview').textContent='原名　'+s.original
   }else{
    const prefix=$('prefix').value.trim()||'P'+pad(g.number),first=g.items[0]
-   $('namePreview').textContent='编号示例　'+prefix+'-'+pad(g.order[first.id])+'  '+(library.names[first.id]||first.original)
+   $('namePreview').textContent='编号示例　'+prefix+'-'+pad(g.order[first.id]||1)+'  '+(library.names[first.id]||first.original)
   }
  }
  preview()
@@ -1410,7 +1500,7 @@ function organizeEditor(s,g){
    if(Object.values(library.folders).some(x=>x!==f&&groupCode(x).toLowerCase()===(prefix||'P'+pad(g.number)).toLowerCase()))return notifyUser('该项目编号已被使用')
    f.alias=name;f.prefix=prefix
   }
-  finderQuery=''
+  finderQuery='';folderLimits={}
   syncOrganizer(focus)
   notifyUser('已保存在用量计中')
  }
@@ -1510,6 +1600,9 @@ document.addEventListener('click',e=>{
   $('dayCaption').textContent=date(day.at)+' · '+(valid(day.delta)?'新增 '+num(day.delta)+' Token':'无相邻读数')+' · 累计 '+amount(day.total)
  }
  if(b.id==='useNumbers'){library.numbered=!library.numbered;syncOrganizer();notifyUser(library.numbered?'已在本机统一编号':'已隐藏编号')}
+ if(b.dataset.folderMore){
+  const k=b.dataset.folderMore;folderLimits[k]=(folderLimits[k]||40)+40;visibleGroups.add(k);finderRows()
+ }
  if(b.dataset.openThread)send('openThread',{id:b.dataset.openThread})
  if(b.dataset.projUse)chooseRank(b.dataset.projUse)
  if(b.dataset.editThread)organizeEditor(lookup.get(b.dataset.editThread))

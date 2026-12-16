@@ -2,7 +2,7 @@
 
 [简体中文](README.md) · MIT · Independent community project, unaffiliated with OpenAI
 
-See token usage per turn, check subscription allowances and find sessions by project. **1.10.1 Beta 2.**
+See token usage per turn, check subscription allowances and find sessions by project. **1.11 Beta 1.**
 
 At launch, Meter uses Simplified Chinese for Chinese macOS language preferences and English otherwise. Choose **Stats → Language** or **Language / 语言** in the menu bar to override this. The setting stays on this Mac. Session text and filenames stay in their original language.
 
@@ -10,7 +10,7 @@ At launch, Meter uses Simplified Chinese for Chinese macOS language preferences 
 
 ## Download · Apple Silicon only
 
-[Download DMG](https://github.com/KKYStudio/codex-meter/releases/download/v1.10.1-beta.2/Codex-Meter-1.10.1-arm64.dmg) for M-series Macs targeting macOS 14+. Drag the app into Applications, eject the image and open the installed copy. Use Codex locally first. No build tools required.
+[Download DMG](https://github.com/KKYStudio/codex-meter/releases/download/v1.11.0-beta.1/Codex-Meter-1.11-arm64.dmg) for M-series Macs targeting macOS 14+. Drag the app into Applications, eject the image and open the installed copy. Use Codex locally first. No build tools required.
 
 **Ad hoc signed, not notarized.** macOS may block first launch. Verify the source and checksum and consult [Apple’s safety guidance](https://support.apple.com/102445). Existing portable history is not imported. Update MCP paths if you move the app.
 
@@ -30,6 +30,14 @@ The build targets the current Mac and is signed locally. New installs save histo
 - In **统计 → 账户额度**, the 5-hour control offers automatic display (自动), always show (显示) and hide (隐藏). The default follows the latest log snapshot. Missing readings stay unavailable. The two limits reset independently.
 - **账户变化** is the change in account usage during a turn. Parallel activities can share the same change. **本轮推算** estimates one task's share using a sample of non-overlapping intervals and relative standard-speed model rates. The token equivalents reflect the current workload. They are estimates and may differ from actual allowance use.
 - The optional CLI and MCP expose local usage data. Run `"Codex 用量计.app/Contents/MacOS/Meter" --quota` for a JSON snapshot. MCP is off by default. The [Chinese guide](README.md) includes the full tool list and data format.
+
+## Desktop and CLI
+
+Use the sidebar to switch between Desktop, CLI and All. CLI runs use the matching project or their working directory. Expand a repeated title to inspect individual runs. All includes subagents and unclassified sessions.
+
+When available, the panel matches session IDs in `~/.hermes/state/codex-cost.jsonl`. A Hermes directory label only indicates the working directory. Meter counts each indexed session once. Ephemeral or remote runs missing from the local Codex index are excluded. The CLI exposes `local_usage.by_channel` via `--usage`, and MCP returns `by_channel` via `get_usage`.
+
+![CLI sidebar with synthetic data in Chinese](cli-preview.png)
 
 ## Privacy and compatibility
 

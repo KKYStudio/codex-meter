@@ -77,7 +77,7 @@ static Dict *sessionJSON(NSString *name, NSString *key) {
     {
         Query q(@"state_5.sqlite", key ?
             "SELECT id,tokens_used,rollout_path FROM threads WHERE id=?" :
-            "SELECT id,tokens_used,rollout_path FROM threads WHERE archived=0 AND source!='exec' "
+            "SELECT id,tokens_used,rollout_path FROM threads WHERE archived=0 AND source NOT IN ('exec','cli') AND coalesce(originator,'') NOT LIKE 'codex_cli%' AND coalesce(originator,'')!='codex_exec' "
             "AND source NOT LIKE '%subagent%' ORDER BY updated_at DESC LIMIT 1",key);
         if (!q.next()) throw runtime_error(useEnglish() ? "Local session not found." : "没有找到对应的本机会话。");
         session = @{@"id":q.str(0), @"total":@(q.num(1))};
@@ -101,9 +101,18 @@ static Dict *callMeterTool(NSString *name, Dict *args) {
         return @{@"plan":q[@"plan"],@"plan_name":q[@"plan_name"],@"observed_at":q[@"observed_at"],@"weekly":q[@"weekly"],@"five_hour":q[@"five_hour"]};
     }
     if ([name isEqual:@"get_usage"]) {
-        Query q(@"state_5.sqlite","SELECT count(*),coalesce(sum(tokens_used),0) FROM threads");
-        q.next();
-        return @{@"sessions":@(q.num(0)), @"total_tokens":@(q.num(1))};
+        Query q(@"state_5.sqlite","SELECT source,originator,count(*),sum(tokens_used) FROM threads GROUP BY source,originator");
+        Row *bins = [NSMutableDictionary dictionary];
+        long long count = 0, total = 0;
+        while (q.next()) {
+            NSString *channel = meterChannel(q.str(0),q.str(1));
+            Dict *bin = bins[channel];
+            bins[channel] = @{@"sessions":@([bin[@"sessions"] longLongValue]+q.num(2)),
+                              @"tokens":@([bin[@"tokens"] longLongValue]+q.num(3))};
+            count += q.num(2);
+            total += q.num(3);
+        }
+        return @{@"sessions":@(count), @"total_tokens":@(total), @"by_channel":bins};
     }
     if ([name isEqual:@"get_model_stats"]) {
         Query q(@"state_5.sqlite","SELECT coalesce(nullif(model,''),'unknown'),count(*),sum(tokens_used) "

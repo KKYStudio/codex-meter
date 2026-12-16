@@ -39,6 +39,7 @@ static Dict *reportJSON(Dict *summary, bool full, double now) {
     if (full) {
         NSArray *sessions = summary[@"sessions"];
         out[@"local_usage"] = @{@"total_tokens":summary[@"total"], @"sessions":@(sessions.count),
+            @"by_channel":groupTotals(sessions,@"channel"),
             @"by_session_kind":groupTotals(sessions,@"kind"), @"by_session_model":groupTotals(sessions,@"model")};
         NSMutableArray *periods = [NSMutableArray array];
         for (Dict *p in q[@"periods"]) {

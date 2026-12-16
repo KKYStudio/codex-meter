@@ -4,11 +4,11 @@
 
 在 Mac 上查看 Codex 每轮用了多少 Token、订阅还剩多少，以及并行任务各自大约占了多少额度。按项目找到原会话，需要时带着交接稿打开新对话。
 
-[**下载 Mac 安装包 · DMG**](https://github.com/KKYStudio/codex-meter/releases/download/v1.10.1-beta.2/Codex-Meter-1.10.1-arm64.dmg) · Apple Silicon · 未公证测试版
+[**下载 Mac 安装包 · DMG**](https://github.com/KKYStudio/codex-meter/releases/download/v1.11.0-beta.1/Codex-Meter-1.11-arm64.dmg) · Apple Silicon · 未公证测试版
 
 ![深色的 Pro 100 会话概览和浅色的 Plus 双额度统计，均使用虚构数据](preview.png)
 
-**1.10.1 Beta 2**。启动时跟随 macOS 首选语言，中文系统显示简体中文，其他语言显示英文。可在「统计 → 语言 / Language」或菜单栏「Language / 语言」手动选择，设置保存在本机。会话原文和文件名保持不变。
+**1.11 Beta 1**。启动时跟随 macOS 首选语言，中文系统显示简体中文，其他语言显示英文。可在「统计 → 语言 / Language」或菜单栏「Language / 语言」手动选择，设置保存在本机。会话原文和文件名保持不变。
 
 在 Apple Silicon Mac 上使用 Pro 100 的本地日志验证，Plus 双窗口、短窗口单独出现和重置隔离使用模拟记录验证，尚未用其他真实订阅逐一核对。
 
@@ -16,7 +16,7 @@
 
 ## 下载与安装 · Apple Silicon Mac
 
-[下载 Codex 用量计 DMG](https://github.com/KKYStudio/codex-meter/releases/download/v1.10.1-beta.2/Codex-Meter-1.10.1-arm64.dmg) · [SHA-256 校验文件](https://github.com/KKYStudio/codex-meter/releases/download/v1.10.1-beta.2/Codex-Meter-1.10.1-arm64.dmg.sha256)
+[下载 Codex 用量计 DMG](https://github.com/KKYStudio/codex-meter/releases/download/v1.11.0-beta.1/Codex-Meter-1.11-arm64.dmg) · [SHA-256 校验文件](https://github.com/KKYStudio/codex-meter/releases/download/v1.11.0-beta.1/Codex-Meter-1.11-arm64.dmg.sha256)
 
 适用于 M 系列 Mac，目标系统 macOS 14 及以上。打开 DMG，把「Codex 用量计」拖进 Applications，推出磁盘映像后从「应用程序」启动。先在本机使用一次 Codex，无需安装编译工具。
 
@@ -55,7 +55,12 @@ brew install zstd
 
 点窗口顶部的会话名，或在用量计内按 **⌘K**。搜索框支持项目名、会话名、别名和编号。输入后按回车打开首个匹配会话。项目选择器中点会话标题会通过 [Codex 桌面端的本地会话链接](https://learn.chatgpt.com/docs/app/commands) 打开原会话，点图表图标会切换到该会话的用量。打开会话不会发送消息。
 
-- 默认列出本机活跃的交互会话，隐藏归档、命令行批量执行、子代理和标记为 `codex_work_desktop` 的会话。不会查询 ChatGPT 的云端聊天。旧版记录可能缺少来源标识。
+- 左侧切换 **桌面端 / CLI / 全部**。按项目查看未归档会话，CLI 优先匹配已有项目，找不到则按工作目录归组。同组同来源的同名 CLI 任务达到三次时折叠，点击展开。总量保留每次执行。子代理、归档和来源不明的记录可以在「全部」查看。
+- 如有 `~/.hermes/state/codex-cost.jsonl`，面板读取会话 ID 做关联。「Hermes · 台账」表示 ID 匹配，「Hermes · 目录」仅表示工作目录在 `~/.hermes` 下。只加总本机 Codex 索引，不重复累加台账。临时执行、其他数据目录和远程任务若未写入当前索引就无法统计。并发时额度快照反映整个账户。
+- `--usage` 的 `local_usage.by_channel` 和 MCP `get_usage` 的 `by_channel` 输出各来源的会话数和 Token。
+
+![CLI 视图，模拟数据](cli-preview.png)
+
 - 先匹配本机项目 ID，再按会话工作目录匹配最具体的项目根目录。仅把用户主目录当作精确匹配。无法匹配时放入“未分组”。这是本机视图，不能保证与客户端的手动归属完全相同。
 - 点铅笔填写本机别名，选择另一个项目或新建本地分组。清空别名、选回“原分组”即可还原。展开项目后可单独编辑项目别名和编号。空的本地分组不显示。
 - 打开“统一编号”会将 `P01-01` 之类的前缀应用到用量计里的会话名。首次收录同一项目的会话按创建时间排序，后续加入的会话追加编号。最近活动、搜索和排序不会引起重排。关闭开关可隐藏前缀。

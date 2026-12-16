@@ -298,7 +298,7 @@ decisionHandler:(void (^)(WKNavigationActionPolicy))reply {
         if (data[@"sessions"]) {
             [self->_mini updateQuota:data[@"quota"]];
             NSMutableSet *keys = [NSMutableSet set];
-            for (Dict *s in data[@"sessions"]) if (s[@"project"]) [keys addObject:s[@"id"]];
+            for (Dict *s in data[@"sessions"]) if (s[@"project"] && ![s[@"channel"] isEqual:@"cli"]) [keys addObject:s[@"id"]];
             self->_launchable = keys;
         }
         self->_selected = session;
@@ -550,6 +550,12 @@ decisionHandler:(void (^)(WKNavigationActionPolicy))reply {
             [self notify:localized(@"未找到可以打开此会话的 Codex 客户端",@"No Codex client can open this session.")];
         return;
     }
+    if ([action isEqual:@"channel"]) {
+        NSString *value = msg.body[@"value"];
+        if ([@[@"all",@"desktop",@"cli"] containsObject:value])
+            [NSUserDefaults.standardUserDefaults setObject:value forKey:@"meterChannel"];
+        return;
+    }
     if ([action isEqual:@"preferences"]) {
         NSUserDefaults *defaults = NSUserDefaults.standardUserDefaults;
         [defaults setObject:msg.body[@"stars"] forKey:@"favorites"];
@@ -579,6 +585,7 @@ decisionHandler:(void (^)(WKNavigationActionPolicy))reply {
                     data[@"language"] = languageMode();
                     data[@"fiveHourDisplay"] = [prefs stringForKey:@"fiveHourDisplay"] ?: @"auto";
                     data[@"mini"] = @([prefs boolForKey:@"menuBarEnabled"]);
+                    data[@"channel"] = [prefs stringForKey:@"meterChannel"] ?: @"desktop";
                     data[@"organizer"] = [prefs dictionaryForKey:@"organizer"] ?: @{};
                     data[@"access"] = accessSettings();
                     data[@"hasHermes"] = @([NSFileManager.defaultManager isExecutableFileAtPath:hermesPath()]);
