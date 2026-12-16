@@ -10,7 +10,7 @@ At launch, Meter uses Simplified Chinese for Chinese macOS language preferences 
 
 ## Download · Apple Silicon only
 
-[Download DMG](https://github.com/weekendartists/codex-meter/releases/download/v1.10.1-beta.2/Codex-Meter-1.10.1-arm64.dmg) for M-series Macs targeting macOS 14+. Drag the app into Applications, eject the image and open the installed copy. Use Codex locally first. No build tools required.
+[Download DMG](https://github.com/KKYStudio/codex-meter/releases/download/v1.10.1-beta.2/Codex-Meter-1.10.1-arm64.dmg) for M-series Macs targeting macOS 14+. Drag the app into Applications, eject the image and open the installed copy. Use Codex locally first. No build tools required.
 
 **Ad hoc signed, not notarized.** macOS may block first launch. Verify the source and checksum and consult [Apple’s safety guidance](https://support.apple.com/102445). Existing portable history is not imported. Update MCP paths if you move the app.
 

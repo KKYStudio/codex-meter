@@ -20,7 +20,7 @@ Drag Codex 用量计 into Applications. Eject this image and open the app from A
 This beta is ad hoc signed and has no Apple notarization. Verify its source and checksum.
 Use Codex locally first so Meter can read its logs.
 
-https://github.com/weekendartists/codex-meter/releases
+https://github.com/KKYStudio/codex-meter/releases
 https://support.apple.com/102445
 TXT
 hdiutil create -quiet -volname "Codex Meter" -srcfolder "$stage/root" -fs HFS+ -format UDZO "$stage/$name"

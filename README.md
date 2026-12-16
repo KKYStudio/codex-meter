@@ -4,7 +4,7 @@
 
 在 Mac 上查看 Codex 每轮用了多少 Token、订阅还剩多少，以及并行任务各自大约占了多少额度。按项目找到原会话，需要时带着交接稿打开新对话。
 
-[**下载 Mac 安装包 · DMG**](https://github.com/weekendartists/codex-meter/releases/download/v1.10.1-beta.2/Codex-Meter-1.10.1-arm64.dmg) · Apple Silicon · 未公证测试版
+[**下载 Mac 安装包 · DMG**](https://github.com/KKYStudio/codex-meter/releases/download/v1.10.1-beta.2/Codex-Meter-1.10.1-arm64.dmg) · Apple Silicon · 未公证测试版
 
 ![深色的 Pro 100 会话概览和浅色的 Plus 双额度统计，均使用虚构数据](preview.png)
 
@@ -16,7 +16,7 @@
 
 ## 下载与安装 · Apple Silicon Mac
 
-[下载 Codex 用量计 DMG](https://github.com/weekendartists/codex-meter/releases/download/v1.10.1-beta.2/Codex-Meter-1.10.1-arm64.dmg) · [SHA-256 校验文件](https://github.com/weekendartists/codex-meter/releases/download/v1.10.1-beta.2/Codex-Meter-1.10.1-arm64.dmg.sha256)
+[下载 Codex 用量计 DMG](https://github.com/KKYStudio/codex-meter/releases/download/v1.10.1-beta.2/Codex-Meter-1.10.1-arm64.dmg) · [SHA-256 校验文件](https://github.com/KKYStudio/codex-meter/releases/download/v1.10.1-beta.2/Codex-Meter-1.10.1-arm64.dmg.sha256)
 
 适用于 M 系列 Mac，目标系统 macOS 14 及以上。打开 DMG，把「Codex 用量计」拖进 Applications，推出磁盘映像后从「应用程序」启动。先在本机使用一次 Codex，无需安装编译工具。
 
