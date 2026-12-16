@@ -4,13 +4,25 @@
 
 在 Mac 上查看 Codex 每轮用了多少 Token、订阅还剩多少，以及并行任务各自大约占了多少额度。按项目找到原会话，需要时带着交接稿打开新对话。
 
+[**下载 Mac 安装包 · DMG**](https://github.com/weekendartists/codex-meter/releases/download/v1.10.1-beta.2/Codex-Meter-1.10.1-arm64.dmg) · Apple Silicon · 未公证测试版
+
 ![深色的 Pro 100 会话概览和浅色的 Plus 双额度统计，均使用虚构数据](preview.png)
 
-**1.10 Beta 1 源码预览版**。启动时跟随 macOS 首选语言，中文系统显示简体中文，其他语言显示英文。可在「统计 → 语言 / Language」或菜单栏「Language / 语言」手动选择，设置保存在本机。会话原文和文件名保持不变。
+**1.10.1 Beta 2**。启动时跟随 macOS 首选语言，中文系统显示简体中文，其他语言显示英文。可在「统计 → 语言 / Language」或菜单栏「Language / 语言」手动选择，设置保存在本机。会话原文和文件名保持不变。
 
 在 Apple Silicon Mac 上使用 Pro 100 的本地日志验证，Plus 双窗口、短窗口单独出现和重置隔离使用模拟记录验证，尚未用其他真实订阅逐一核对。
 
 计量只读本机记录，不调用模型，不修改对话。无轮询或任务钩子，默认关闭窗口即退出。可选择保留菜单栏图标。默认离线。在线展厅、打开来源和 AI 交接需主动使用。只有在「AI 总结」中点击「生成交接稿」才会委托 Codex CLI 调用模型，消耗账户用量。新对话只预填草稿，发送由用户决定。
+
+## 下载与安装 · Apple Silicon Mac
+
+[下载 Codex 用量计 DMG](https://github.com/weekendartists/codex-meter/releases/download/v1.10.1-beta.2/Codex-Meter-1.10.1-arm64.dmg) · [SHA-256 校验文件](https://github.com/weekendartists/codex-meter/releases/download/v1.10.1-beta.2/Codex-Meter-1.10.1-arm64.dmg.sha256)
+
+适用于 M 系列 Mac，目标系统 macOS 14 及以上。打开 DMG，把「Codex 用量计」拖进 Applications，推出磁盘映像后从「应用程序」启动。先在本机使用一次 Codex，无需安装编译工具。
+
+**测试版仅做本地签名，未经 Apple 公证。** 首次启动可能被拦截。请先核实下载来源和校验值，确认可信后再参考 [Apple 的安全打开说明](https://support.apple.com/zh-cn/102445)。如提示应用损坏或含恶意软件，请停止安装。
+
+新安装的历史库位于用户的 Application Support 目录。旧版旁边的历史不会自动迁移到新位置。若使用 MCP，移动后请更新客户端配置中的应用路径。
 
 ## 从源码构建
 
@@ -201,13 +213,13 @@ else:
 
 - 支持 `~/.codex/state_5.sqlite`、`thread_history_1.sqlite` 以及 `sessions/` 和 `archived_sessions/` 中的 JSONL 与 Zstandard 日志。这些是可能变化的本机格式。没有兼容索引时将提示读取失败。
 - 打开与刷新时只读查询索引。账户汇总最多抽取 32 个普通任务的末尾片段，每次不超过 32 KiB。账户汇总跳过已压缩或归档的文件。选中会话后，普通日志按任务偏移读取有限的开头和末尾，必要时向前寻找计量记录。压缩与分段会话按需流式处理，不生成解压副本。
-- 常规计量和会话整理只在本机显示会话标题和短消息摘录。应用偏好保存星标和编号所需的会话 ID、别名、分组、各项开关和外观。用量历史单独保存在应用同级的 `.meter-data/history.sqlite`，只含采样时间、本机累计量、额度观测时间和百分比，以及用于区分账号、套餐和重置周期的组合摘要。该数据库不保存对话、标题、完整账号、路径或任务明细。历史库依赖应用所在目录可写，移动应用时需同时保留此目录。CSV 不含聊天正文，但包含会话与任务 ID、时间、模型和用量，请勿直接公开。
+- 常规计量和会话整理只在本机显示会话标题和短消息摘录。应用偏好保存星标和编号所需的会话 ID、别名、分组、各项开关和外观。用量历史单独保存在`~/Library/Application Support/Codex Meter/history.sqlite`，只含采样时间、本机累计量、额度观测时间和百分比，以及用于区分账号、套餐和重置周期的组合摘要。该数据库不保存对话、标题、完整账号、路径或任务明细。在 /Applications 外且已有同级 `.meter-data/history.sqlite` 的旧版继续使用原库。CSV 不含聊天正文，但包含会话与任务 ID、时间、模型和用量，请勿直接公开。
 - 终端可运行 `"Codex 用量计.app/Contents/MacOS/Meter" --check` 查看简要计数。追加会话 ID 可检查该会话的用量字段和导出行数。诊断不打印消息文本。
 
 ## 反馈与分发
 
 反馈兼容性问题时，请说明 macOS 版本、芯片架构、Codex 版本、套餐名称和缺失的窗口。可以用虚构数字描述复现步骤。不要粘贴原始日志、账号标识、会话 ID、令牌、路径或真实对话。仓库的预览图全部使用虚构数据。
 
-运行 `./package-source.sh` 生成白名单源码压缩包。发布时使用源码包，勿附 `.meter-data`、真实使用截图、日志、导出表格或本机偏好。欢迎提交经脱敏的数据结构说明。
+运行 `./package-source.sh` 生成白名单源码压缩包。构建后可运行 `./package-dmg.sh` 生成本机架构的 DMG，勿附 `.meter-data`、真实使用截图、日志、导出表格或本机偏好。欢迎提交经脱敏的数据结构说明。
 
 项目采用 [MIT 许可证](LICENSE)。编译时使用系统 AppKit、WebKit、SQLite 及 Homebrew 的 [Zstandard](https://github.com/facebook/zstd)。脚本把 Zstandard 许可证放在应用资源目录中。

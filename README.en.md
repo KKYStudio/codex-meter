@@ -2,11 +2,17 @@
 
 [简体中文](README.md) · MIT · Independent community project, unaffiliated with OpenAI
 
-See token usage per turn, check subscription allowances and find sessions by project. **1.10 Beta 1 is a source preview.**
+See token usage per turn, check subscription allowances and find sessions by project. **1.10.1 Beta 2.**
 
 At launch, Meter uses Simplified Chinese for Chinese macOS language preferences and English otherwise. Choose **Stats → Language** or **Language / 语言** in the menu bar to override this. The setting stays on this Mac. Session text and filenames stay in their original language.
 
 ![Dark Pro 100 overview and light Plus usage panel with synthetic data](preview.png)
+
+## Download · Apple Silicon only
+
+[Download DMG](https://github.com/weekendartists/codex-meter/releases/download/v1.10.1-beta.2/Codex-Meter-1.10.1-arm64.dmg) for M-series Macs targeting macOS 14+. Drag the app into Applications, eject the image and open the installed copy. Use Codex locally first. No build tools required.
+
+**Ad hoc signed, not notarized.** macOS may block first launch. Verify the source and checksum and consult [Apple’s safety guidance](https://support.apple.com/102445). Existing portable history is not imported. Update MCP paths if you move the app.
 
 ## Build and run
 
@@ -18,7 +24,7 @@ brew install zstd
 open "Codex 用量计.app"
 ```
 
-The build targets the current Mac and is signed locally. Keep the app in a writable folder if you want history. The optional history database lives in `.meter-data` beside the app.
+The build targets the current Mac and is signed locally. New installs save history in `~/Library/Application Support/Codex Meter`. Outside /Applications, existing portable databases beside the app are still used. Run `./package-dmg.sh` after building to package the app.
 
 - **概览** shows the latest turn. **任务** opens turn details. **统计** shows subscription usage. Press ⌘R to refresh and ⌘K to find a session.
 - In **统计 → 账户额度**, the 5-hour control offers automatic display (自动), always show (显示) and hide (隐藏). The default follows the latest log snapshot. Missing readings stay unavailable. The two limits reset independently.

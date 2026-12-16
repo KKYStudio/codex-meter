@@ -2,7 +2,7 @@
 set -eu
 cd "$(dirname "$0")"
 
-files=(Language.hpp localize.py English.json main.mm Usage.hpp Calibration.hpp History.hpp Projects.hpp MenuBar.hpp Export.hpp MCP.hpp Showcase.hpp AIHandoff.hpp index.html night.css icon.m Info.plist build.sh package-source.sh README.md README.en.md preview.png LICENSE .gitignore)
+files=(package-dmg.sh Language.hpp localize.py English.json main.mm Usage.hpp Calibration.hpp History.hpp Projects.hpp MenuBar.hpp Export.hpp MCP.hpp Showcase.hpp AIHandoff.hpp index.html night.css icon.m Info.plist build.sh package-source.sh README.md README.en.md preview.png LICENSE .gitignore)
 name="codex-meter-$(plutil -extract CFBundleShortVersionString raw Info.plist)"
 archive="$name-source.zip"
 mkdir -p build

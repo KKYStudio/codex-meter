@@ -26,19 +26,25 @@ static Dict *meterHistory(Dict *quota, NSString *owner, long long total, bool sa
                   @"status":@"unavailable", @"message":localized(@"暂无可用的周额度快照。",@"No weekly readings.")} mutableCopy];
     NSString *dir = [NSBundle.mainBundle.bundlePath.stringByDeletingLastPathComponent
         stringByAppendingPathComponent:@".meter-data"];
-    NSString *path = [dir stringByAppendingPathComponent:@"history.sqlite"];
     NSFileManager *files = NSFileManager.defaultManager;
+    // Keep existing portable installs on their own database. New installs are per user.
+    if ([NSBundle.mainBundle.bundlePath hasPrefix:@"/Applications/"] ||
+        ![files fileExistsAtPath:[dir stringByAppendingPathComponent:@"history.sqlite"]]) {
+        NSURL *support = [files URLsForDirectory:NSApplicationSupportDirectory inDomains:NSUserDomainMask].firstObject;
+        dir = [support.path stringByAppendingPathComponent:@"Codex Meter"];
+    }
+    NSString *path = [dir stringByAppendingPathComponent:@"history.sqlite"];
     double firstAt = observed, firstUsed = used;
     int samples = valid ? 1 : 0;
     if (save || [files fileExistsAtPath:path]) try {
         if (save && ![files createDirectoryAtPath:dir withIntermediateDirectories:YES
                        attributes:@{NSFilePosixPermissions:@0700} error:nil])
-            throw runtime_error(useEnglish() ? "Cannot create history folder. Check write access." : "无法创建历史目录，请检查应用所在目录的写入权限。");
+            throw runtime_error(useEnglish() ? "Cannot create history folder. Check write access." : "无法创建历史目录，请检查历史目录的写入权限。");
         sqlite3 *db = nullptr;
         int flags = save ? SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE : SQLITE_OPEN_READONLY;
         int rc = sqlite3_open_v2(path.fileSystemRepresentation,&db,flags,nullptr);
         unique_ptr<sqlite3,decltype(&sqlite3_close)> database(db,sqlite3_close);
-        if (rc != SQLITE_OK) throw runtime_error(useEnglish() ? "History database unavailable. Check permissions." : "本地历史库暂不可用，请检查应用所在目录的权限。");
+        if (rc != SQLITE_OK) throw runtime_error(useEnglish() ? "History database unavailable. Check permissions." : "本地历史库暂不可用，请检查历史目录的权限。");
         sqlite3_busy_timeout(db,90);
         auto prepare = [&](const char *sql) {
             sqlite3_stmt *s = nullptr;
